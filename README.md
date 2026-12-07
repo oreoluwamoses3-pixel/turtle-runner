@@ -4,7 +4,7 @@ A fun game, even slow growth is fast for a moment i guess
 
 A pixel-art endless runner you can play in your browser, on your phone or on your computer. Run, jump, slide into your shell, and collect coins. It's one HTML file with no libraries and no image files.
 
-**▶ Play it:** [your-vercel-link-here]
+**▶ Play it:[https://turtlerunners.vercel.app]
 
 ## How to play
 
@@ -38,7 +38,7 @@ No install or build step needed.
 
 1. Clone the repo:
    ```
-   git clone https://github.com/YOUR-USERNAME/turtle-runner.git
+   git clone https://github.com/oreoluwamoses3-pixel/turtle-runner.git
    ```
 2. Open `index.html` in your browser.
 
