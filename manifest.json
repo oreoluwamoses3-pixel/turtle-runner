@@ -1,13 +1,12 @@
 {
-  "name": "Turtle Runner",
-  "short_name": "Turtle Runner",
-  "description": "A pixel-art endless runner. Tap to jump, hold to slide, collect coins, unlock skins, and find the secrets.",
+  "name": "Tidebound",
+  "short_name": "Tidebound",
+  "description": "A pixel-art coastal runner in three acts: Shoreline, Open Ocean and The Storm. Missions, R.O.B Lab upgrades, merch skins, a daily seeded run and endless drift.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "portrait",
-  "background_color": "#0a1418",
-  "theme_color": "#0e1a1f",
+  "background_color": "#05080b",
+  "theme_color": "#070b10",
   "categories": ["games", "entertainment"],
   "icons": [
     {
