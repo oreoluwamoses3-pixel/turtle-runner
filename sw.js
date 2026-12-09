@@ -1,6 +1,6 @@
-/* Turtle Runner — service worker (offline play) */
-const VERSION = "v1.0.1";
-const CACHE = "turtle-runner-" + VERSION;
+/* Tidebound — service worker (offline play) */
+const VERSION = "v2.0.0";
+const CACHE = "tidebound-" + VERSION;
 /* Everything the game needs is index.html + manifest + icons */
 const CORE = [
   "./",
@@ -56,7 +56,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   /* Assets: cache-first */
-  e.respondWith(
+e.respondWith(
     caches.match(req).then(
       (hit) =>
         hit ||
