@@ -474,15 +474,15 @@ const Sfx = {
 const MERCH = {
   classic: {
     id: 'classic', name: 'Classic Green', price: 0,
-    colors: { shell: '#2d6a4f', belly: '#d8f3dc', skin: '#74c69d', accent: '#1b4332' }
+    colors: { shell: '#4a5d34', belly: '#e8dcae', skin: '#6b7f4a', accent: '#232c18' }
   },
   rob_hoodie: {
     id: 'rob_hoodie', name: 'R.O.B Signature Hoodie', price: 60,
-    colors: { shell: '#1e293b', belly: '#e2e8f0', skin: '#4ade80', accent: '#f59e0b', hoodie: true }
+    colors: { shell: '#1e293b', belly: '#e2e8f0', skin: '#6f8f5c', accent: '#f59e0b', hoodie: true }
   },
   rob_cyber: {
     id: 'rob_cyber', name: 'R.O.B Cyber Visor', price: 150,
-    colors: { shell: '#0f172a', belly: '#38bdf8', skin: '#0284c7', accent: '#38bdf8', visor: true }
+    colors: { shell: '#0f172a', belly: '#38bdf8', skin: '#25596f', accent: '#38bdf8', visor: true }
   },
   gold_shell: {
     id: 'gold_shell', name: '24K Golden Carapace', price: 300,
@@ -494,7 +494,7 @@ const MERCH = {
   },
   street_cap: {
     id: 'street_cap', name: 'R.O.B Streetwear Cap', price: 120,
-    colors: { shell: '#15803d', belly: '#bbf7d0', skin: '#22c55e', accent: '#dc2626', cap: true }
+    colors: { shell: '#15803d', belly: '#bbf7d0', skin: '#5f8a4a', accent: '#b91c1c', cap: true }
   }
 };
 
@@ -542,125 +542,221 @@ const UPGRADE_DEFS = [
   }
 ];
 
-/* ===== SMOOTH VECTOR TURTLE GRAPHICS ===== */
+/* ===== SEA TURTLE GRAPHICS (realistic proportions, no cartoon eye) ===== */
 function drawFineTurtle(ctx, x, y, w, h, state, skinKey, animTick, shieldActive) {
   const m = MERCH[skinKey] || MERCH.classic;
+  const c = m.colors;
   ctx.save();
   ctx.translate(x + w/2, y + h/2);
 
-  // Shield Bubble
+  // Shield: thin energy ring instead of a fat bubble
   if (shieldActive) {
     ctx.save();
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+    ctx.lineWidth = 1.5;
     ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 10;
     ctx.beginPath();
-    ctx.arc(0, 0, w*0.62, 0, Math.PI*2);
+    ctx.arc(0, 0, w*0.64, 0, Math.PI*2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(56,189,248,0.12)';
+    ctx.fillStyle = 'rgba(56,189,248,0.07)';
     ctx.fill();
     ctx.restore();
   }
 
-  // Jumping & diving angle tilt
+  // Body tilt while airborne / diving
   if (state.diving) ctx.rotate(0.38);
-  else if (!state.onGround && state.vy < 0) ctx.rotate(-0.25);
-  else if (!state.onGround) ctx.rotate(0.15);
+  else if (!state.onGround && state.vy < 0) ctx.rotate(-0.22);
+  else if (!state.onGround) ctx.rotate(0.14);
 
-  const bob = state.onGround ? Math.sin(animTick * 12) * 2.5 : 0;
-  const legWave = Math.sin(animTick * 14) * 6;
+  const bob = state.onGround ? Math.sin(animTick * 12) * 1.6 : 0;
+  const swing = Math.sin(animTick * 12) * (state.onGround ? 0.38 : 0.12);
+  const shade = 'rgba(0,0,0,0.30)';
 
-  // Back flipper
-  ctx.fillStyle = m.colors.skin;
+  // Tapered flipper, pointing along +x from the origin
+  const flipper = (len, wid, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(0, -wid * 0.5);
+    ctx.quadraticCurveTo(len * 0.55, -wid * 0.95, len, 0);
+    ctx.quadraticCurveTo(len * 0.5, wid * 0.7, 0, wid * 0.5);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  // --- Rear flipper + tail (behind the shell)
+  ctx.save();
+  ctx.translate(-w*0.26, h*0.12 + bob);
+  ctx.rotate(2.35 - swing);
+  flipper(w*0.30, h*0.13, c.skin);
+  flipper(w*0.30, h*0.13, shade);
+  ctx.restore();
+
+  ctx.fillStyle = c.skin;
   ctx.beginPath();
-  ctx.ellipse(-w*0.35, h*0.25 + bob + legWave, w*0.14, h*0.1, -0.4, 0, Math.PI*2);
-  ctx.fill();
-
-  // Tail
-  ctx.beginPath();
-  ctx.moveTo(-w*0.4, h*0.08 + bob);
-  ctx.lineTo(-w*0.54, h*0.14 + bob);
-  ctx.lineTo(-w*0.38, h*0.22 + bob);
+  ctx.moveTo(-w*0.42, h*0.06 + bob);
+  ctx.lineTo(-w*0.56, h*0.13 + bob);
+  ctx.lineTo(-w*0.40, h*0.14 + bob);
   ctx.closePath();
   ctx.fill();
 
-  // Belly
-  ctx.fillStyle = m.colors.belly;
-  ctx.beginPath();
-  ctx.ellipse(0, h*0.15 + bob, w*0.38, h*0.22, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  // Shell Gradient & Dome
-  const shellGrad = ctx.createLinearGradient(0, -h*0.35 + bob, 0, h*0.25 + bob);
-  shellGrad.addColorStop(0, m.colors.accent);
-  shellGrad.addColorStop(0.3, m.colors.shell);
-  shellGrad.addColorStop(1, m.colors.accent);
-
-  ctx.fillStyle = shellGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, -h*0.04 + bob, w*0.38, h*0.32, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  // Scute hex patterns
-  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-  ctx.lineWidth = 2;
-  [-w*0.15, 0, w*0.15].forEach(ox => {
+  // --- Mecha thruster (skin detail, sits behind the body)
+  if (c.mecha) {
+    const f = 0.7 + Math.sin(animTick * 40) * 0.3;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-w*0.54, -h*0.02 + bob, w*0.12, h*0.14);
+    const fg = ctx.createLinearGradient(-w*0.54, 0, -w*(0.54 + 0.22*f), 0);
+    fg.addColorStop(0, '#fb923c');
+    fg.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = fg;
     ctx.beginPath();
-    ctx.arc(ox, -h*0.05 + bob, w*0.08, 0, Math.PI*2);
-    ctx.stroke();
-  });
-
-  // Front flipper
-  ctx.fillStyle = m.colors.skin;
-  ctx.beginPath();
-  ctx.ellipse(w*0.2, h*0.24 + bob - legWave, w*0.16, h*0.11, 0.5, 0, Math.PI*2);
-  ctx.fill();
-
-  // Head
-  ctx.beginPath();
-  ctx.ellipse(w*0.38, -h*0.05 + bob, w*0.18, h*0.16, 0.1, 0, Math.PI*2);
-  ctx.fill();
-
-  // Eye
-  const blink = (Math.floor(animTick * 60) % 180) > 172;
-  if (!blink) {
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(w*0.44, -h*0.1 + bob, w*0.065, 0, Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(w*0.46, -h*0.1 + bob, w*0.038, 0, Math.PI*2);
+    ctx.moveTo(-w*0.54, -h*0.01 + bob);
+    ctx.lineTo(-w*(0.54 + 0.22*f), h*0.05 + bob);
+    ctx.lineTo(-w*0.54, h*0.11 + bob);
+    ctx.closePath();
     ctx.fill();
   }
 
-  // Merch Custom Details
-  if (m.hoodie) {
-    ctx.fillStyle = '#0f172a';
+  // --- Plastron (underside), a pale sliver below the shell
+  ctx.fillStyle = c.belly;
+  ctx.beginPath();
+  ctx.ellipse(-w*0.02, h*0.15 + bob, w*0.40, h*0.065, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // --- Head: long, angular, with a hooked beak (drawn before the shell so the neck tucks under it)
+  ctx.fillStyle = c.skin;
+  ctx.beginPath();
+  ctx.moveTo(w*0.28, -h*0.07 + bob);
+  ctx.bezierCurveTo(w*0.38, -h*0.18 + bob, w*0.50, -h*0.16 + bob, w*0.59, -h*0.07 + bob);
+  ctx.quadraticCurveTo(w*0.62, -h*0.01 + bob, w*0.55, h*0.03 + bob);
+  ctx.bezierCurveTo(w*0.47, h*0.08 + bob, w*0.38, h*0.11 + bob, w*0.30, h*0.11 + bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = shade;
+  ctx.beginPath();                       // darker jaw line for depth
+  ctx.moveTo(w*0.55, h*0.03 + bob);
+  ctx.bezierCurveTo(w*0.47, h*0.08 + bob, w*0.38, h*0.11 + bob, w*0.30, h*0.11 + bob);
+  ctx.lineTo(w*0.32, h*0.05 + bob);
+  ctx.bezierCurveTo(w*0.40, h*0.06 + bob, w*0.48, h*0.03 + bob, w*0.55, h*0.03 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  // Eye: small, dark, heavy brow (reads as calm and serious, not cute)
+  const blink = (Math.floor(animTick * 60) % 200) > 194;
+  const ex = w*0.465, ey = -h*0.085 + bob;
+  if (c.visor) {
+    ctx.save();
+    ctx.fillStyle = c.accent;
+    ctx.shadowColor = c.accent;
+    ctx.shadowBlur = 8;
+    ctx.fillRect(w*0.41, ey - h*0.03, w*0.17, h*0.055);
+    ctx.restore();
+  } else if (blink) {
+    ctx.strokeStyle = '#0b1210';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.ellipse(w*0.32, -h*0.02 + bob, w*0.12, h*0.16, 0.2, 0, Math.PI*2);
-    ctx.fill();
-    ctx.strokeStyle = '#f59e0b';
+    ctx.moveTo(ex - w*0.03, ey); ctx.lineTo(ex + w*0.03, ey);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#d9a441';           // amber iris
+    ctx.beginPath(); ctx.arc(ex, ey, w*0.03, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#05090c';           // pupil
+    ctx.beginPath(); ctx.arc(ex + w*0.004, ey, w*0.018, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; // brow ridge
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(w*0.32, h*0.05 + bob); ctx.lineTo(w*0.30, h*0.18 + bob);
-    ctx.moveTo(w*0.36, h*0.05 + bob); ctx.lineTo(w*0.37, h*0.19 + bob);
+    ctx.moveTo(ex - w*0.045, ey - h*0.04);
+    ctx.lineTo(ex + w*0.05, ey - h*0.015);
     ctx.stroke();
   }
-  if (m.visor) {
-    ctx.fillStyle = '#38bdf8';
-    ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 8;
-    ctx.fillRect(w*0.4, -h*0.15 + bob, w*0.14, h*0.09);
-    ctx.shadowBlur = 0;
-  }
-  if (m.cap) {
-    ctx.fillStyle = '#dc2626';
+  // Beak seam + nostril
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(w*0.57, -h*0.005 + bob);
+  ctx.quadraticCurveTo(w*0.50, h*0.02 + bob, w*0.44, h*0.01 + bob);
+  ctx.stroke();
+
+  // --- Carapace
+  const shellPath = () => {
     ctx.beginPath();
-    ctx.ellipse(w*0.37, -h*0.16 + bob, w*0.16, h*0.09, -0.2, 0, Math.PI*2);
+    ctx.moveTo(-w*0.44, h*0.12 + bob);
+    ctx.bezierCurveTo(-w*0.47, -h*0.20 + bob, -w*0.20, -h*0.46 + bob, w*0.08, -h*0.43 + bob);
+    ctx.bezierCurveTo(w*0.30, -h*0.40 + bob, w*0.43, -h*0.14 + bob, w*0.40, h*0.10 + bob);
+    ctx.quadraticCurveTo(0, h*0.21 + bob, -w*0.44, h*0.12 + bob);
+    ctx.closePath();
+  };
+
+  ctx.fillStyle = c.shell;
+  shellPath();
+  ctx.fill();
+  const sg = ctx.createLinearGradient(0, -h*0.45 + bob, 0, h*0.20 + bob);
+  sg.addColorStop(0, 'rgba(0,0,0,0)');
+  sg.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = sg;
+  shellPath();
+  ctx.fill();
+
+  // Scutes: clipped seam lines that follow the curve of the shell
+  ctx.save();
+  shellPath();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+  ctx.lineWidth = 1.4;
+  [-0.31, -0.17, -0.03, 0.11, 0.25].forEach((sx, i) => {
+    ctx.beginPath();
+    ctx.moveTo(w*sx, -h*0.48 + bob);
+    ctx.quadraticCurveTo(w*(sx + 0.05), -h*0.12 + bob, w*(sx - 0.04), h*0.22 + bob);
+    ctx.stroke();
+  });
+  ctx.beginPath();
+  ctx.moveTo(-w*0.48, -h*0.10 + bob);
+  ctx.quadraticCurveTo(0, -h*0.22 + bob, w*0.46, -h*0.06 + bob);
+  ctx.stroke();
+  // soft top-light
+  const hl = ctx.createLinearGradient(0, -h*0.45 + bob, 0, -h*0.05 + bob);
+  hl.addColorStop(0, c.shiny ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.16)');
+  hl.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hl;
+  ctx.fillRect(-w*0.5, -h*0.5 + bob, w, h*0.5);
+  ctx.restore();
+
+  // Shell rim
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 2.2;
+  shellPath();
+  ctx.stroke();
+
+  // --- Front flipper (over the shell edge)
+  ctx.save();
+  ctx.translate(w*0.17, h*0.10 + bob);
+  ctx.rotate(0.95 + swing);
+  flipper(w*0.36, h*0.15, c.skin);
+  flipper(w*0.36, h*0.15, shade);
+  ctx.restore();
+
+  // --- Skin details
+  if (c.hoodie) {
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(w*0.22, -h*0.12 + bob);
+    ctx.quadraticCurveTo(w*0.40, -h*0.28 + bob, w*0.44, -h*0.02 + bob);
+    ctx.quadraticCurveTo(w*0.40, h*0.12 + bob, w*0.26, h*0.12 + bob);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillRect(w*0.22, -h*0.14 + bob, w*0.14, 5);
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w*0.30, h*0.06 + bob); ctx.lineTo(w*0.29, h*0.18 + bob);
+    ctx.moveTo(w*0.34, h*0.06 + bob); ctx.lineTo(w*0.35, h*0.19 + bob);
+    ctx.stroke();
+  }
+  if (c.cap) {
+    ctx.fillStyle = c.accent;
+    ctx.beginPath();
+    ctx.ellipse(w*0.42, -h*0.105 + bob, w*0.12, h*0.075, -0.1, Math.PI, Math.PI*2);
+    ctx.fill();
+    ctx.fillRect(w*0.42, -h*0.112 + bob, w*0.17, h*0.028);
   }
 
   ctx.restore();
