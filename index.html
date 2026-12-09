@@ -818,8 +818,8 @@ function mulberry32(seed) {
 
 /* ===== R.O.B CHARACTER — base palette (the signature look) ===== */
 const BASE_PAL = {
-  s: '#e2a878', S: '#b57e50',            // skin
-  b: '#4a4038', B: '#665a4c',            // beard
+  s: '#e2a878', S: '#b57e50', L: '#f5c89e',            // skin
+  b: '#3d434d', B: '#5b6370',            // beard
   g: '#f2f2ea',                          // grin
   d: '#11151b', D: '#35d8e0',            // shades + glint
   h: '#1a1d23', H: '#262a33',            // hoodie
@@ -827,8 +827,8 @@ const BASE_PAL = {
   t: '#d8d2c4',                          // drawstrings
   o: '#57663a', O: '#3f4c2a',            // cargo pants
   k: '#14171c', K: '#c2c8d0',            // sneakers + sole
-  e: '#1c3a2b', E: '#2e5a3c', f: '#487a52', // shell dark / mid / scutes
-  T: '#7a8a5a',                          // tail
+  e: '#1a3a28', E: '#2d5d3f', f: '#478254', // shell dark / mid / scutes
+  T: '#60784e',                          // tail
   r: '#46e87c', c: '#35d8e0',            // rim light green / cyan
   R: '#9aa2ac',                          // R.O.B lettering
   X: '#b8302f', x: '#7a1e1e',            // cap (street_cap)
@@ -839,42 +839,42 @@ const BASE_PAL = {
 /* ===== SPRITE MAPS — body layers ===== */
 /* Body: bald head, shades, beard, grin, black hoodie, R.O.B lettering, pocket */
 const MAP_BODY = [
-  "",                                                                 // 0
-  "....................rrrrrrrr",                                     // 1  crown rim
-  ".................rssssssssssssc",                                  // 2
-  "................rssssssssssssssc",                                 // 3
-  "................rssssssssssssssc",                                 // 4
-  "................rssssssssssssssc",                                 // 5
-  "................rsssddddddddddssc",                                // 6  glasses bar
-  "................rSsdDdddsdDddssc",                                 // 7  two lenses + skin bridge
-  "................rSsdddddsddddsss",                                 // 8  lens bottoms + bridge
-  "................rSssssssssssssssc",                                // 9  cheeks
-  "................rsbbbbbbbbbbbbssb",                                // 10 mustache
-  "................rbbbbbbbbbbbggggb",                                // 11 grin
-  "................rbbbbbbbbbbbbbbbbc",                               // 12 beard
-  ".................bbbbbbbbbbbbbbbb",                                // 13
-  "..................bbbbbbbbbbbbb",                                  // 14 taper
-  ".................rhhhhhhhhhhhhc",                                  // 15 hood top
-  "...............rhhhhhhhhhhhhhhhc",                                 // 16
-  "..............rhhhhhhhhhhhhhhhhc",                                 // 17
-  ".............rhhhhhhhhhhhhhhhhhc",                                 // 18 shoulders
-  "............rhhhhhhhhhhhhhhhhhhc",                                 // 19 chest
-  "............rhhhhhhhhhhhhhhhhhhc",                                 // 20
-  "............rhhhhhhhhhhhhhhhhhhc",                                 // 21
-  "............rhhhhhhhhhhhhhhhhhhc",                                 // 22
-  "............rhhhhRRRhRRRhRRRhhhhc",                               // 23 R.O.B top
-  "............rhhhhR.RhR.RhR.Rhhhc",                                // 24
-  "............rhhhhRR.hR.RhRRRhhhc",                                // 25
-  "............rhhhhR.R.RRR.R.Rhhhc",                               // 26 letters + periods
-  "............rhhhhhhhhhhhhhhhhhhc",                                 // 27
-  "............rhhhhhhhhhhhhhhhhhhc",                                 // 28
-  ".............HHHHHHHHHHHHHHHHHhhhc",                               // 29 pocket top
-  ".............HpppppppppppppppHhhhc",                               // 30 pocket
-  ".............HpppppppppppppppHhhhc",                               // 31
-  ".............HpppppppppppppppHhhhc",                               // 32
-  ".............HHHHHHHHHHHHHHHHHhhhc",                               // 33
-  "............rppppppppppppppppppc",                                 // 34 hem
-  "............rhhhhhhhhhhhhhhhhhhc"                                  // 35 hem edge
+  "",
+  "....................rrrrrrrr",
+  ".................rsLLLLLLLLLLsc",
+  "................rssssssssssssssc",
+  "................rssssssssssssssc",
+  "................rssdddssssdddssc",
+  "................rsDddddssDddddsc",
+  "................rsdddddssdddddsc",
+  "................rssdddssssdddssc",
+  "................rssssssssssssssc",
+  "................rsbbbbbbbbbbbbsc",
+  "................rbbbgggggggggbbc",
+  "................rbbbbbbbbbbbbbbc",
+  ".................bbbbbbbbbbbbbb",
+  "..................bbbbbbbbbbbb",
+  ".................rhhhhhhhhhhhhc",
+  "...............rhhhhhhhhhhhhhhhc",
+  "..............rhhhhhhhhhhhhhhhhc",
+  ".............rhhhhhhhhhhhhhhhhhc",
+  "............rhhhhhhhhhhhhhhhhhhc",
+  "............rhhhhhhhhhhhhhhhhhhc",
+  "............rhhhhhhhhhhhhhhhhhhc",
+  "............rhhhRRhhhRRRhhRRhhhhc",
+  "............rhhhRhRhhRhRhhRhRhhhc",
+  "............rhhhRRhhhRhRhhRRhhhhc",
+  "............rhhhRhRhhRhRhhRhRhhhc",
+  "............rhhhRhRRhRRRRhRRhhhhc",
+  "............rhhhhhhhhhhhhhhhhhhc",
+  "............rhhhhhhhhhhhhhhhhhhc",
+  ".............HHHHHHHHHHHHHHHHHhhhc",
+  ".............HpppppppppppppppHhhhc",
+  ".............HpppppppppppppppHhhhc",
+  ".............HpppppppppppppppHhhhc",
+  ".............HHHHHHHHHHHHHHHHHhhhc",
+  "............rppppppppppppppppppc",
+  "............rhhhhhhhhhhhhhhhhhhc"
 ];
 
 /* Shell backpack + curling tail (sits behind everything) */
@@ -3480,6 +3480,11 @@ Object.assign(Game, {
   /* ---- the player ---- */
   drawPlayer(g) {
     const p = this.player;
+    if (this.env === 'shore') {
+      const air = Math.max(0, CFG.GROUND_Y - (p.y + p.h)), k = Math.max(0.25, 1 - air / 260);
+      g.save(); g.globalAlpha = 0.32 * k; g.fillStyle = '#05080b';
+      g.beginPath(); g.ellipse(p.x + p.w / 2, CFG.GROUND_Y + 3, 20 * k, 4 * k, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
     const skin = Store.data.equipped;
     const F = ROB.frames(skin);
     let img = null, anch = { ax: -21, ay: -56 }, rot = 0, centerMode = false;
