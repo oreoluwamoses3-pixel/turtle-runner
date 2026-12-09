@@ -1,3 +1,4 @@
+
 /* Tidebound — service worker (offline play) */
 const VERSION = "v2.0.0";
 const CACHE = "tidebound-" + VERSION;
@@ -56,7 +57,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   /* Assets: cache-first */
-e.respondWith(
+  e.respondWith(
     caches.match(req).then(
       (hit) =>
         hit ||
