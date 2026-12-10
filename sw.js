@@ -1,5 +1,5 @@
 /* Tidebound offline service worker — cache-first shell */
-const CACHE = 'tidebound-v4';
+const CACHE = 'tidebound-v5';
 const ASSETS = [
   './',
   './index.html',
