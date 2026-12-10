@@ -1694,14 +1694,14 @@ const RUN_BOB = [0, -1, 0, -1];
 
 const ROB = {
   cache: {},
-  sheet: null,
+  img: null,
   load() {
     return new Promise(done => {
       const img = new Image();
       const timer = setTimeout(done, 5000);
       const finish = () => { clearTimeout(timer); done(); };
       img.onload = () => {
-        try { this.sheet = this.cut(img); delete this.cache.rob_hoodie; }
+        try { this.cache = { rob_hoodie: this.cut(img, MERCH.rob_hoodie) }; this.img = img; }
         catch (e) { console.warn('rob-sheet unusable, using code art', e); }
         finish();
       };
@@ -1709,7 +1709,51 @@ const ROB = {
       img.src = 'rob-sheet.png';
     });
   },
-  cut(img) {
+  /* other outfits: recolour the sheet's shell and clothes, then add headgear */
+  dress(g, d, w, h, skin) {
+    const pal = skin.pal;
+    const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const shell = pal.E && rgb(pal.E), cloth = pal.H && rgb(pal.H);
+    const face = new Uint8Array(w * h);
+    for (let n = 0; n < w * h; n++) {
+      const k = n * 4, R = d[k], G = d[k + 1], B = d[k + 2];
+      if (!d[k + 3]) continue;
+      const max = Math.max(R, G, B), c = max - Math.min(R, G, B), lum = (R + G + B) / 3;
+      const hue = !c ? 0 : 60 * (max === R ? ((G - B) / c + 6) % 6 : max === G ? (B - R) / c + 2 : (R - G) / c + 4);
+      if (R > 150 && hue > 8 && hue < 38 && c > 50) face[n] = 1;
+      let to = null, f = 0;
+      if (shell && hue > 105 && hue < 170 && c > 10) { to = shell; f = lum / 65; }
+      else if (cloth && max < 95 && c < 22 && max > 18) { to = cloth; f = 0.35 + lum / 60; }
+      if (to) for (let j = 0; j < 3; j++) d[k + j] = Math.min(255, to[j] * f);
+    }
+    g.putImageData(new ImageData(d, w, h), 0, 0);
+    // head = largest patch of skin
+    let head = [];
+    for (let n = 0; n < w * h; n++) {
+      if (!face[n]) continue;
+      const q = [n]; face[n] = 0;
+      for (let i = 0; i < q.length; i++) for (const m of [q[i] - 1, q[i] + 1, q[i] - w, q[i] + w])
+        if (face[m]) { face[m] = 0; q.push(m); }
+      if (q.length > head.length) head = q;
+    }
+    if (!head.length) return;
+    const top = head.reduce((m, n) => Math.min(m, Math.floor(n / w)), h);
+    const xs = head.filter(n => n / w < top + 28).map(n => n % w);
+    const l = Math.min(...xs), hw = Math.max(...xs) - l + 1, cx = l + hw / 2;
+    const box = (col, x, y, bw, bh) => {
+      g.fillStyle = '#07090c'; g.fillRect(cx + x * hw - 2, top + y * hw - 2, bw * hw + 4, bh * hw + 4);
+      g.fillStyle = col; g.fillRect(cx + x * hw, top + y * hw, bw * hw, bh * hw);
+    };
+    if (skin.cap) { box(pal.X, -0.5, -0.04, 1, 0.3); box(pal.x, 0.2, 0.18, 0.56, 0.1); }
+    if (skin.visor) { box(skin.visor, -0.32, 0.45, 0.9, 0.17); }
+    if (skin.mask) { box(pal.M || '#6e6552', -0.2, 0.76, 0.66, 0.32); box(pal.r || pal.t, 0.04, 0.85, 0.18, 0.14); }
+    if (skin.crown) {
+      box('#ffd75e', -0.36, -0.1, 0.72, 0.16);
+      for (const x of [-0.36, -0.07, 0.22]) box('#ffd75e', x, -0.3, 0.14, 0.2);
+    }
+    if (skin.thruster) { box('#5a6570', -1.7, 0.95, 0.35, 0.55); box('#e05252', -1.65, 1.52, 0.25, 0.22); }
+  },
+  cut(img, skin) {
     const cw = img.naturalWidth / 5, ch = img.naturalHeight / 3;
     const pad = Math.max(2, Math.round(cw * 0.015));          // skips the grid lines
     const cells = [];
@@ -1741,6 +1785,7 @@ const ROB = {
         t = Math.min(t, py); b = Math.max(b, py + 1);
       }
       if (r <= l) throw new Error('empty cell ' + i);
+      if (skin.id !== 'rob_hoodie') this.dress(g, d, w, h, skin);
       cells.push({ c, w, h, l, t, bw: r - l, bh: b - t, b });
     }
     // copy 1:1 (no resampling) onto equal canvases, aligned as asked
@@ -1785,7 +1830,7 @@ const ROB = {
   },
   frames(skin) {
     if (this.cache[skin]) return this.cache[skin];
-    if (skin === 'rob_hoodie' && this.sheet) return (this.cache[skin] = this.sheet);
+    if (this.img && MERCH[skin]) return (this.cache[skin] = this.cut(this.img, MERCH[skin]));
     const m = MERCH[skin] || MERCH.rob_hoodie;
     const pal = Object.assign({}, BASE_PAL, m.pal || {});
     // back-limb depth shading: darker clothing/shoes, warmer-dim skin
